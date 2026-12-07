@@ -7,8 +7,12 @@ const SEEDS_DIR = path.join(__dirname, 'seeds');
 
 (async () => {
   const conn = await mysql.createConnection({
-    host: env.DB_HOST, port: env.DB_PORT, user: env.DB_USER,
-    password: env.DB_PASSWORD, database: env.DB_NAME, multipleStatements: true,
+    host: env.DB_HOST, 
+    port: env.DB_PORT, 
+    user: env.DB_USER,
+    password: env.DB_PASSWORD, 
+    database: env.DB_NAME, 
+    multipleStatements: true,
   });
   const files = fs.readdirSync(SEEDS_DIR).filter(f => f.endsWith('.sql')).sort();
   for (const file of files) {

@@ -1,4 +1,4 @@
-import { FormEvent, useState } from 'react';
+import { type FormEvent, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../features/auth/AuthContext';
 
@@ -16,7 +16,9 @@ export default function LoginPage() {
     setBusy(true);
     try {
       const user = await login(email, password);
-      nav(user.role === 'CITIZEN' ? '/citizen' : '/admin', { replace: true });
+      if (user.role === 'CITIZEN') nav('/citizen', { replace: true });
+      else if (user.role === 'WORKER') nav('/worker', { replace: true });
+      else nav('/admin', { replace: true });
     } catch (err: any) {
       setError(err?.response?.data?.error ?? 'Login failed');
     } finally {
@@ -67,8 +69,9 @@ export default function LoginPage() {
         </p>
 
         <div className="text-xs text-slate-400 border-t pt-3 space-y-1">
-          <p>Demo admin: <code>admin@civiceye.local / Admin@123</code></p>
-          <p>Demo citizen: <code>citizen@civiceye.local / Citizen@123</code></p>
+          <p><b>Demo Admin:</b> admin@civiceye.local / Admin@123</p>
+          <p><b>Demo Citizen:</b> citizen@civiceye.local / Citizen@123</p>
+          <p><b>Demo Worker:</b> worker@civiceye.local / Worker@123</p>
         </div>
       </form>
     </div>

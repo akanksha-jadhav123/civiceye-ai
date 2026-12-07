@@ -7,17 +7,16 @@ const MIGRATIONS_DIR = path.join(__dirname, 'migrations');
 const RESET = process.argv.includes('--reset');
 
 (async () => {
+  // Connect directly to the database (Docker already created it)
   const conn = await mysql.createConnection({
-    host: env.DB_HOST, port: env.DB_PORT, user: env.DB_USER,
-    password: env.DB_PASSWORD, multipleStatements: true,
+    host: env.DB_HOST, 
+    port: env.DB_PORT, 
+    user: env.DB_USER,
+    password: env.DB_PASSWORD, 
+    database: env.DB_NAME,
+    multipleStatements: true,
   });
 
-  if (RESET) {
-    console.log('⚠️  --reset: dropping database', env.DB_NAME);
-    await conn.query(`DROP DATABASE IF EXISTS \`${env.DB_NAME}\``);
-  }
-  await conn.query(`CREATE DATABASE IF NOT EXISTS \`${env.DB_NAME}\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci`);
-  await conn.query(`USE \`${env.DB_NAME}\``);
   await conn.query(`CREATE TABLE IF NOT EXISTS _migrations (
     name VARCHAR(255) PRIMARY KEY,
     applied_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP

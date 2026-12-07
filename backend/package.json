@@ -1,46 +1,33 @@
 {
   "name": "api",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
-  "directories": {
-    "test": "tests"
+  "description": "CivicEye AI Backend",
+  "main": "src/server.js",
+  "scripts": {
+    "dev": "nodemon src/server.js",
+    "start": "node src/server.js",
+    "db:migrate": "node src/db/runMigrations.js",
+    "db:seed": "node src/db/runSeeds.js",
+    "test": "vitest run"
   },
-"scripts": {
-  "dev": "nodemon src/server.js",
-  "start": "node src/server.js",
-  "db:migrate": "node src/db/runMigrations.js",
-  "db:seed": "node src/db/runSeeds.js",
-  "db:reset": "node src/db/runMigrations.js --reset && node src/db/runSeeds.js",
-  "test": "vitest run",
-  "test:watch": "vitest"
-},
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
-  "type": "commonjs",
   "dependencies": {
-    "axios": "^1.21.1",
-    "bcrypt": "^6.0.0",
-    "cloudinary": "^2.11.0",
+    "axios": "^1.7.7",
+    "bcrypt": "^5.1.1",
+    "cloudinary": "^2.5.1",
     "cookie-parser": "^1.4.7",
-    "cors": "^2.8.6",
-    "dotenv": "^18.0.10",
-    "express": "^5.3.0",
-    "express-rate-limit": "^8.7.4",
-    "helmet": "^8.3.0",
-    "jsonwebtoken": "^9.0.3",
-    "morgan": "^1.12.1",
-    "multer": "^2.5.0",
-    "mysql2": "^3.24.6",
-    "socket.io": "^4.8.4",
-    "zod": "^4.6.7"
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.21.1",
+    "express-rate-limit": "^7.4.1",
+    "helmet": "^8.0.0",
+    "jsonwebtoken": "^9.0.2",
+    "morgan": "^1.10.0",
+    "multer": "^1.4.5-lts.1",
+    "mysql2": "^3.11.3",
+    "socket.io": "^4.8.1",
+    "zod": "^3.23.8"
   },
   "devDependencies": {
-    "eslint": "^10.15.0",
-    "nodemon": "^3.1.14",
-    "prettier": "^3.10.1",
-    "supertest": "^7.3.2",
-    "vitest": "^5.1.0"
+    "nodemon": "^3.1.7"
   }
 }

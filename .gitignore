@@ -1,42 +1,100 @@
-# dependencies
+
+# =====================================
+# NODE.JS DEPENDENCIES
+# =====================================
 node_modules/
 .pnp
 .pnp.js
 
-# env & secrets — NEVER commit
+# =====================================
+# ENVIRONMENT VARIABLES & SECRETS
+# =====================================
 .env
 .env.*
 !.env.example
 *.pem
 *.key
+*.secret
 
-# python
+# =====================================
+# PYTHON VIRTUAL ENVIRONMENTS
+# =====================================
 .venv/
+venv/
+env/
+**/.venv/
+**/venv/
+**/env/
+
+# =====================================
+# PYTHON CACHE
+# =====================================
 __pycache__/
-*.pyc
+*.py[cod]
 *.pyo
 .pytest_cache/
+.mypy_cache/
+.ruff_cache/
 *.egg-info/
 
-# builds
+# =====================================
+# FRONTEND BUILD FILES
+# =====================================
 dist/
 build/
 .vite/
 *.tsbuildinfo
 
-# ml artifacts
-services/ai/models/*.pt
-services/ai/models/*.pkl
-services/ai/training/data/
-services/ai/training/runs/
+# =====================================
+# MACHINE LEARNING ARTIFACTS
+# =====================================
+*.pt
+*.pth
+*.pkl
+*.h5
+*.onnx
+*.joblib
 
-# logs / os
+# Ignore generated training data
+training/data/
+training/runs/
+datasets/
+
+# =====================================
+# LOGS
+# =====================================
 *.log
 npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# =====================================
+# DATABASE
+# =====================================
+*.sqlite
+*.sqlite3
+*.db
+
+# =====================================
+# DOCKER
+# =====================================
+# Keep docker-compose and Dockerfiles tracked.
+# Do not ignore Docker configuration files.
+
+# =====================================
+# EDITORS & OPERATING SYSTEM
+# =====================================
 .DS_Store
 Thumbs.db
-
-# editors
 .vscode/*
 !.vscode/extensions.json
 .idea/
+*.swp
+*.swo
+
+# =====================================
+# BACKUP FILES
+# =====================================
+*.save
+*.bak
+*.tmp

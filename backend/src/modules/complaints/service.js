@@ -1,5 +1,6 @@
 const { pool } = require('../../config/db');
 const { canTransition } = require('../../domain/statusMachine');
+const { classifyText } = require('../../integrations/aiClient');
 
 function generateTicketNo() {
   const y = new Date().getFullYear();
@@ -48,10 +49,57 @@ async function createComplaint(citizenId, orgId, payload) {
     }
 
     await conn.commit();
+
+    // 🔥 TRIGGER AI IN THE BACKGROUND (Fire and Forget)
+    runAiEnrichment(complaintId, description).catch(err => 
+      console.error('AI Background Job Failed:', err)
+    );
+
     return await getComplaintById(complaintId);
   } catch (e) {
     await conn.rollback();
     throw e;
+  } finally {
+    conn.release();
+  }
+}
+
+async function runAiEnrichment(complaintId, description) {
+  // 1. Ask Python AI
+  const aiResult = await classifyText(description);
+  if (!aiResult) return; // AI service might be down, fail silently
+
+  const conn = await pool.getConnection();
+  try {
+    await conn.beginTransaction();
+
+    // 2. Log the AI prediction
+    await conn.query(
+      `INSERT INTO ai_predictions (complaint_id, model_name, task, result_json, confidence)
+       VALUES (?, 'TF-IDF-LogReg-v1', 'CLASSIFY', ?, ?)`,
+      [complaintId, JSON.stringify(aiResult), aiResult.confidence]
+    );
+
+    // 3. Update the complaint record
+    await conn.query(
+      `UPDATE complaints 
+       SET category_ai = ?, ai_confidence = ?, status = 'AI_ANALYSIS'
+       WHERE id = ?`,
+      [aiResult.category, aiResult.confidence, complaintId]
+    );
+
+    // 4. Add status history (using Admin ID 1 as the 'SYSTEM' actor)
+    await conn.query(
+      `INSERT INTO status_history (complaint_id, from_status, to_status, changed_by, remarks)
+       VALUES (?, 'SUBMITTED', 'AI_ANALYSIS', 1, 'AI classification completed')`,
+      [complaintId]
+    );
+
+    await conn.commit();
+    console.log(`✅ AI enriched complaint #${complaintId} as ${aiResult.category}`);
+  } catch (e) {
+    await conn.rollback();
+    console.error('❌ Failed to save AI results:', e);
   } finally {
     conn.release();
   }
@@ -91,7 +139,7 @@ async function listMyComplaints(citizenId, { status, page, pageSize }) {
   }
 
   const [rows] = await pool.query(
-    `SELECT id, ticket_no, title, category_confirmed, priority, status,
+    `SELECT id, ticket_no, title, category_confirmed, category_ai, ai_confidence, priority, status,
             latitude, longitude, created_at, updated_at
        FROM complaints ${where}
       ORDER BY created_at DESC

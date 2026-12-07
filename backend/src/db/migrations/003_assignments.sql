@@ -1,0 +1,15 @@
+CREATE TABLE assignments (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  complaint_id BIGINT UNSIGNED NOT NULL,
+  worker_id BIGINT UNSIGNED NOT NULL,
+  department_id BIGINT UNSIGNED NULL,
+  assigned_by BIGINT UNSIGNED NOT NULL,
+  status ENUM('ASSIGNED', 'ACCEPTED', 'IN_PROGRESS', 'COMPLETED', 'REJECTED') NOT NULL DEFAULT 'ASSIGNED',
+  rejection_reason VARCHAR(255) NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  UNIQUE KEY uq_active_assignment (complaint_id), -- one active assignment per complaint
+  CONSTRAINT fk_assign_complaint FOREIGN KEY (complaint_id) REFERENCES complaints(id) ON DELETE CASCADE,
+  CONSTRAINT fk_assign_worker FOREIGN KEY (worker_id) REFERENCES workers(id) ON DELETE RESTRICT,
+  CONSTRAINT fk_assign_admin FOREIGN KEY (assigned_by) REFERENCES users(id) ON DELETE RESTRICT
+) ENGINE=InnoDB;
