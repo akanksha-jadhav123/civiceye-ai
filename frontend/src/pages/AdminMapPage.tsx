@@ -4,9 +4,8 @@ import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet';
 import { Icon } from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { apiListAdminComplaints, type Complaint } from '../api/client';
-import { STATUS_COLOR, PRIORITY_LABEL } from '../lib/categories';
+import { StatusBadge, PRIORITY_LABEL } from '../lib/categories';
 
-// Fix Leaflet default icon path in Vite
 const markerIcon = new Icon({
   iconUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png',
   iconRetinaUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon-2x.png',
@@ -30,7 +29,6 @@ export default function AdminMapPage() {
 
   return (
     <div className="h-screen flex flex-col bg-slate-50">
-      {/* Header */}
       <div className="bg-white shadow-sm p-4 flex items-center justify-between z-10 relative">
         <div>
           <h1 className="text-xl font-bold text-slate-800">City Complaint Map</h1>
@@ -41,10 +39,9 @@ export default function AdminMapPage() {
         </Link>
       </div>
 
-      {/* Map Container */}
       <div className="flex-1">
         <MapContainer
-          center={[18.52043, 73.856743]} // Default center (can be changed to your city)
+          center={[18.52043, 73.856743]}
           zoom={12}
           style={{ height: '100%', width: '100%' }}
         >
@@ -61,9 +58,7 @@ export default function AdminMapPage() {
                   <p className="text-xs text-slate-500 mt-1">{c.address}</p>
                   
                   <div className="flex flex-wrap gap-1 mt-2">
-                    <span className={`text-[10px] px-1.5 py-0.5 rounded-full ${STATUS_COLOR[c.status] ?? 'bg-slate-100'}`}>
-                      {c.status.replace(/_/g, ' ')}
-                    </span>
+                    <StatusBadge status={c.status} />
                     <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-slate-100 text-slate-600 font-medium">
                       {PRIORITY_LABEL[c.priority] ?? c.priority}
                     </span>

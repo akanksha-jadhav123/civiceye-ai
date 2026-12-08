@@ -1,4 +1,5 @@
 const { pool } = require('../../config/db');
+const { getIo } = require('../../realtime/socket');
 
 async function getDashboardStats() {
   const [statusRows] = await pool.query(`SELECT status, COUNT(*) AS count FROM complaints GROUP BY status`);
@@ -28,7 +29,7 @@ async function getAllComplaints({ status, category, page = 1, pageSize = 100 }) 
 
 async function getAvailableWorkers() {
   const [rows] = await pool.query(
-    `SELECT w.id, u.full_name, d.name AS department_name 
+    `SELECT w.id, w.user_id, u.full_name, d.name AS department_name 
      FROM workers w JOIN users u ON u.id = w.user_id 
      JOIN departments d ON d.id = w.department_id WHERE w.is_active = 1`
   );
@@ -39,6 +40,7 @@ async function assignWorker(complaintId, workerId, adminId) {
   const conn = await pool.getConnection();
   try {
     await conn.beginTransaction();
+    
     await conn.query(`UPDATE complaints SET status = 'ASSIGNED' WHERE id = ?`, [complaintId]);
     await conn.query(
       `INSERT INTO assignments (complaint_id, worker_id, assigned_by) VALUES (?, ?, ?)
@@ -50,7 +52,22 @@ async function assignWorker(complaintId, workerId, adminId) {
        VALUES (?, 'APPROVED', 'ASSIGNED', ?, 'Admin assigned to worker')`,
       [complaintId, adminId]
     );
+
+    // Get worker's user_id to send the real-time notification
+    const [workerRows] = await conn.query('SELECT user_id FROM workers WHERE id = ?', [workerId]);
+    const workerUserId = workerRows[0]?.user_id;
+
     await conn.commit();
+
+    // 🔥 EMIT REAL-TIME NOTIFICATION
+    if (workerUserId) {
+      getIo().to(`user:${workerUserId}`).emit('notification', {
+        title: 'New Task Assigned!',
+        message: `You have been assigned a new civic issue to resolve.`,
+        type: 'INFO'
+      });
+    }
+
   } catch (e) {
     await conn.rollback();
     throw e;

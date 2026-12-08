@@ -28,13 +28,15 @@ const authRoutes = require('./modules/auth/routes');
 const complaintRoutes = require('./modules/complaints/routes');
 const uploadRoutes = require('./modules/uploads/routes');
 const adminRoutes = require('./modules/admin/routes');
-const workerRoutes = require('./modules/worker/routes'); // NEW
+const workerRoutes = require('./modules/worker/routes');
+const chatRoutes = require('./modules/chat/routes'); // NEW
 
 app.use('/api/v1/auth', authRoutes);
 app.use('/api/v1/complaints', complaintRoutes);
 app.use('/api/v1/uploads', uploadRoutes);
 app.use('/api/v1/admin', adminRoutes);
-app.use('/api/v1/worker', workerRoutes); // NEW
+app.use('/api/v1/worker', workerRoutes);
+app.use('/api/v1/chat', chatRoutes); // NEW
 
 app.use((req, res) => res.status(404).json({ success: false, error: 'Route not found' }));
 app.use((err, req, res, next) => {

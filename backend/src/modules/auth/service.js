@@ -34,11 +34,18 @@ async function findById(id) {
   return rows[0] || null;
 }
 
-async function registerCitizen({ email, password, full_name, phone, preferred_lang }) {
+async function registerCitizen({ email, password, full_name, phone, preferred_lang, role, admin_code }) {
   const existing = await findByEmail(email);
   if (existing) {
     const err = new Error('Email already registered');
     err.status = 409;
+    throw err;
+  }
+
+  // SECURITY CHECK FOR ADMIN
+  if (role === 'ADMIN' && admin_code !== 'CIVIC_MASTER_KEY') {
+    const err = new Error('Invalid Admin Invite Code');
+    err.status = 403;
     throw err;
   }
 
@@ -47,11 +54,20 @@ async function registerCitizen({ email, password, full_name, phone, preferred_la
   const conn = await pool.getConnection();
   try {
     await conn.beginTransaction();
+    
     const [result] = await conn.query(
       `INSERT INTO users (org_id, email, password_hash, role, full_name, phone, preferred_lang)
-       VALUES (1, ?, ?, 'CITIZEN', ?, ?, ?)`,
-      [email, password_hash, full_name, phone || null, preferred_lang || 'en']
+       VALUES (1, ?, ?, ?, ?, ?, ?)`,
+      [email, password_hash, role || 'CITIZEN', full_name, phone || null, preferred_lang || 'en']
     );
+
+    if (role === 'WORKER') {
+      await conn.query(
+        `INSERT INTO workers (user_id, department_id, employee_code) VALUES (?, 2, 'EMP-NEW')`,
+        [result.insertId]
+      );
+    }
+
     await conn.commit();
 
     const user = await findById(result.insertId);
@@ -84,4 +100,34 @@ async function login({ email, password }) {
   return { user: safe, token };
 }
 
-module.exports = { registerCitizen, login, findById, hashPassword, verifyPassword, signToken };
+async function updateProfile(userId, { full_name, phone }) {
+  await pool.query(
+    'UPDATE users SET full_name = ?, phone = ? WHERE id = ?',
+    [full_name, phone || null, userId]
+  );
+  return await findById(userId);
+}
+
+async function changePassword(userId, oldPassword, newPassword) {
+  const user = await findByEmail((await findById(userId)).email);
+  const valid = await verifyPassword(oldPassword, user.password_hash);
+  if (!valid) {
+    const err = new Error('Incorrect current password');
+    err.status = 401;
+    throw err;
+  }
+  const hash = await hashPassword(newPassword);
+  await pool.query('UPDATE users SET password_hash = ? WHERE id = ?', [hash, userId]);
+  return { success: true };
+}
+
+module.exports = { 
+  registerCitizen, 
+  login, 
+  findById, 
+  hashPassword, 
+  verifyPassword, 
+  signToken, 
+  updateProfile, 
+  changePassword 
+};

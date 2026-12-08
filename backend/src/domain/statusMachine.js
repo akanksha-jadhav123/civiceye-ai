@@ -8,6 +8,7 @@ const TRANSITIONS = {
   },
   AI_ANALYSIS: {
     UNDER_REVIEW: ['SYSTEM', 'ADMIN'],
+    APPROVED:     ['ADMIN'], // FIX: Allow Admin to approve directly from AI Analysis
   },
   UNDER_REVIEW: {
     APPROVED: ['ADMIN'],
@@ -33,8 +34,9 @@ const TRANSITIONS = {
   },
   REOPENED: {
     UNDER_REVIEW: ['ADMIN'],
+    APPROVED:     ['ADMIN'], // Allow skipping review if reopened
   },
-  REJECTED: {},
+  REJECTED: {}, // terminal
 };
 
 function canTransition(from, to, role) {

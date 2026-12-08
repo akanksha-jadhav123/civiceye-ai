@@ -1,6 +1,8 @@
 const { app } = require('./app');
 const { env } = require('./config/env');
 const { pingDb } = require('./config/db');
+const http = require('http');
+const { initSocket } = require('./realtime/socket');
 
 (async () => {
   try {
@@ -10,7 +12,11 @@ const { pingDb } = require('./config/db');
     console.error('❌ MySQL connection failed:', e.message);
     process.exit(1);
   }
-  app.listen(env.PORT, () => {
+
+  const server = http.createServer(app);
+  initSocket(server); // Initialize Socket.IO
+
+  server.listen(env.PORT, () => {
     console.log(`🚀 API listening on http://localhost:${env.PORT}`);
   });
 })();

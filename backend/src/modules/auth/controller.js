@@ -19,4 +19,15 @@ const me = asyncHandler(async (req, res) => {
   res.json({ success: true, data: { user } });
 });
 
-module.exports = { register, login, me };
+const updateMe = asyncHandler(async (req, res) => {
+  const user = await svc.updateProfile(req.user.id, req.body);
+  res.json({ success: true, data: { user } });
+});
+
+const changePassword = asyncHandler(async (req, res) => {
+  const { old_password, new_password } = req.body;
+  await svc.changePassword(req.user.id, old_password, new_password);
+  res.json({ success: true, data: { message: 'Password updated' } });
+});
+
+module.exports = { register, login, me, updateMe, changePassword };
