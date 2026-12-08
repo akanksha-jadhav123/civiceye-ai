@@ -17,7 +17,7 @@ const schema = z.object({
   CLOUDINARY_API_KEY: z.string().optional().default(''),
   CLOUDINARY_API_SECRET: z.string().optional().default(''),
   AI_SERVICE_URL: z.string().url().default('http://localhost:8000'),
-  AI_SERVICE_TIMEOUT_MS: z.coerce.number().int().positive().default(8000),
+  AI_SERVICE_TIMEOUT_MS: z.coerce.number().int().positive().default(20000),
   RATE_LIMIT_WINDOW_MS: z.coerce.number().int().positive().default(900000),
   RATE_LIMIT_MAX: z.coerce.number().int().positive().default(200),
 });

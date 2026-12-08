@@ -1,0 +1,1 @@
+ALTER TABLE complaints ADD COLUMN ai_summary VARCHAR(255) NULL;

@@ -48,14 +48,29 @@ async function runAiEnrichment(complaintId, description) {
   try {
     await conn.beginTransaction();
     await conn.query(
-      `INSERT INTO ai_predictions (complaint_id, model_name, task, result_json, confidence) VALUES (?, 'TF-IDF-LogReg-v1', 'CLASSIFY', ?, ?)`,
+      `INSERT INTO ai_predictions (complaint_id, model_name, task, result_json, confidence)
+       VALUES (?, 'Hybrid-ML-LLM', 'CLASSIFY', ?, ?)`,
       [complaintId, JSON.stringify(aiResult), aiResult.confidence]
     );
-    await conn.query(`UPDATE complaints SET category_ai = ?, ai_confidence = ?, status = 'AI_ANALYSIS' WHERE id = ?`, [aiResult.category, aiResult.confidence, complaintId]);
-    await conn.query(`INSERT INTO status_history (complaint_id, from_status, to_status, changed_by, remarks) VALUES (?, 'SUBMITTED', 'AI_ANALYSIS', 1, 'AI classification completed')`, [complaintId]);
+
+    // Save Priority, AI Category, and AI Summary to the complaint
+    await conn.query(
+      `UPDATE complaints
+       SET category_ai = ?, ai_confidence = ?, status = 'AI_ANALYSIS', priority = ?, ai_summary = ?
+       WHERE id = ?`,
+      [aiResult.category, aiResult.confidence, aiResult.priority, aiResult.summary, complaintId]
+    );
+
+    await conn.query(
+      `INSERT INTO status_history (complaint_id, from_status, to_status, changed_by, remarks)
+       VALUES (?, 'SUBMITTED', 'AI_ANALYSIS', 1, 'AI classification and priority scoring completed')`,
+      [complaintId]
+    );
     await conn.commit();
+    console.log(`✅ AI enriched #${complaintId}: ${aiResult.category} | Priority: ${aiResult.priority}`);
   } catch (e) {
     await conn.rollback();
+    console.error('❌ Failed to save AI results:', e);
   } finally {
     conn.release();
   }
@@ -64,7 +79,7 @@ async function runAiEnrichment(complaintId, description) {
 async function getComplaintById(id) {
   const [rows] = await pool.query(
     `SELECT c.*, u.full_name AS citizen_name, f.rating, f.comment AS feedback_comment
-       FROM complaints c 
+       FROM complaints c
        JOIN users u ON u.id = c.citizen_id
        LEFT JOIN feedback f ON f.complaint_id = c.id
       WHERE c.id = ? LIMIT 1`,
