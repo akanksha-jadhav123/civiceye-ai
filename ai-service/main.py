@@ -8,7 +8,7 @@ import json
 app = FastAPI(title="CivicEye AI Service")
 
 # --- Gemini Setup ---
-GEMINI_API_KEY = os.getenv("GOOGLE_API_KEY")
+GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "PASTE_YOUR_GEMINI_API_KEY_HERE")
 client = genai.Client(api_key=GEMINI_API_KEY) if GEMINI_API_KEY else None
 MODEL_NAME = "gemini-1.5-flash-latest"
 
