@@ -8,10 +8,12 @@ const pool = mysql.createPool({
   password: env.DB_PASSWORD,
   database: env.DB_NAME,
   waitForConnections: true,
-  connectionLimit: env.DB_CONNECTION_LIMIT,
+  connectionLimit: env.DB_CONNECTION_LIMIT || 10,
   queueLimit: 0,
   decimalNumbers: true,
   timezone: 'Z',
+  // ADDED: This allows Render to connect to Aiven securely
+  ssl: env.NODE_ENV === 'production' ? { rejectUnauthorized: false } : undefined,
 });
 
 async function pingDb() {
