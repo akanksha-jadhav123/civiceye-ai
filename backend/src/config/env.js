@@ -4,7 +4,7 @@ const { z } = require('zod');
 const schema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   PORT: z.coerce.number().int().positive().default(4000),
-  CLIENT_ORIGIN: z.string().url().default('http://localhost:5173'),
+  CLIENT_ORIGIN: z.string().default('http://localhost:5173'),
   DB_HOST: z.string(),
   DB_PORT: z.coerce.number().int().positive(),
   DB_USER: z.string(),
