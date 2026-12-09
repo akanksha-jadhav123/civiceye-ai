@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../features/auth/AuthContext';
 import { apiUpdateProfile, apiChangePassword } from '../api/client';
-import { User, Mail, Shield, Phone, Lock, ArrowLeft, CheckCircle } from 'lucide-react';
+import { User, Mail, Shield, Lock, ArrowLeft } from 'lucide-react';
 import toast from 'react-hot-toast';
 
 export default function ProfilePage() {

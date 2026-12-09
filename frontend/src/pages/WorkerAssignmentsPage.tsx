@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { apiGetWorkerAssignments, apiUpdateWorkerStatus, apiUploadImage, type Assignment } from '../api/client';
-import { ArrowLeft, MapPin, ExternalLink, Upload, CheckCircle, XCircle, Camera } from 'lucide-react';
+import { ArrowLeft, MapPin, ExternalLink, CheckCircle, XCircle, Camera } from 'lucide-react';
 
 export default function WorkerAssignmentsPage() {
   const [assignments, setAssignments] = useState<Assignment[]>([]);

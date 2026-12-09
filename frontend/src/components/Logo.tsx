@@ -1,5 +1,3 @@
-import React from 'react';
-
 export default function Logo({ size = "md", className = "" }: { size?: "sm" | "md" | "lg", className?: string }) {
   const iconSize = size === "sm" ? 36 : size === "lg" ? 64 : 48;
   const textSize = size === "sm" ? "text-xl" : size === "lg" ? "text-4xl" : "text-2xl";

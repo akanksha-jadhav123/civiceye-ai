@@ -5,7 +5,7 @@ import {
   apiGetComplaint, type Complaint 
 } from '../api/client';
 import { StatusBadge } from '../lib/categories';
-import { ArrowLeft, Search, ShieldAlert, CheckCircle, Smartphone, Download, XCircle, ThumbsUp } from 'lucide-react';
+import { ArrowLeft, Search, ShieldAlert, CheckCircle, Smartphone, Download, ThumbsUp } from 'lucide-react';
 import toast from 'react-hot-toast';
 
 export default function AdminComplaintsPage() {
