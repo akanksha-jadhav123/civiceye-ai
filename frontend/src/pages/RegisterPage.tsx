@@ -1,7 +1,7 @@
 import { type FormEvent, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../features/auth/AuthContext';
-import { User, ShieldCheck, Mail, Lock, ShieldAlert, KeyRound } from 'lucide-react';
+import { User, ShieldCheck, Mail, Lock } from 'lucide-react';
 import Logo from '../components/Logo';
 
 export default function RegisterPage() {
